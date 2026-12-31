@@ -1,0 +1,28 @@
+name: Verify MG Space static export
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          for route in . meeting-room event-space fasilitas kemitraan reservasi kontak; do
+            test -s "out/$route/index.html" || exit 1
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mgspace-out
+          path: out/
+          if-no-files-found: error
